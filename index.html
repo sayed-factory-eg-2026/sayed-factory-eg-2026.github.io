@@ -56,7 +56,7 @@ th{color:var(--gold);font-weight:600;text-align:right;padding:8px 6px;border-bot
 <div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const BUILD='20261130-del1';
+const BUILD='20261130-del2';
 fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&location.search!=='?v='+m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const KEY='factory_v1';
 const DOMAIN='@factory-app.example.com';
@@ -168,7 +168,7 @@ function pendView(){if(!P.length)return '';
  (P.length>1?`<button class="p" onclick="approve('all')">موافقة على الكل (${P.length})</button>`:'')+`</div>`}
 function askCode(msg){return new Promise(res=>{const m=$('mod');$('ml').textContent=msg;$('mc').value='';$('me').textContent='';m.style.display='flex';setTimeout(()=>$('mc').focus(),50);
  const done=v=>{m.style.display='none';$('mok').onclick=$('mno').onclick=null;res(v)};
- $('mok').onclick=()=>{const v=$('mc').value;if(!v){$('me').textContent='اكتب الكود';return}done(v)};$('mno').onclick=()=>done(null);
+ $('mok').onclick=()=>{const v=$('mc').value.trim();if(!v){$('me').textContent='اكتب الكود';return}done(v)};$('mno').onclick=()=>done(null);
  $('mc').onkeydown=e=>{if(e.key=='Enter')$('mok').click()}})}
 const RM={wrong:'الكود غلط',locked:'تم قفل المحاولات ١٥ دقيقة بسبب كود غلط متكرر',no_code:'كود الموافقة لسه مش متسجل',none:'العملية مش موجودة (ممكن اتوافق عليها قبل كده)'};
 async function approve(id){const ids=id=='all'?P.map(p=>p.id):[id];
