@@ -59,14 +59,14 @@ td.grn,td.grn b{color:var(--ok)}.filt{padding:12px}.filt .row{align-items:end}.c
 <div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const BUILD='20261130-ui1';
+const BUILD='20261130-st1';
 fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&location.search!=='?v='+m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const KEY='factory_v1';
 const DOMAIN='@factory-app.example.com';
 const NAMES={abohamza:'سيد طارق',tika:'محمد طارق',hamada:'حماده سيد'};  // username -> display name
 const toEmail=u=>{u=u.trim();return u.includes('@')?u:u.toLowerCase()+DOMAIN};
 const toUser=e=>e.endsWith(DOMAIN)?e.slice(0,-DOMAIN.length):e;
-const EMPTY=()=>({customers:[],sales:[],buys:[],pays:[],exps:[],emps:[],mfg:[]});
+const EMPTY=()=>({customers:[],sales:[],buys:[],pays:[],exps:[],emps:[],mfg:[],stock:[]});
 let D=EMPTY(),VER=0,P=[],PM=[];let dr=null,drs=[];
 let tab='sum';
 
@@ -75,7 +75,7 @@ const f=v=>(Math.round(v*100)/100).toLocaleString('en-US');
 const today=()=>new Date().toISOString().slice(0,10);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sum=(a,k)=>a.reduce((s,x)=>s+n(x[k]),0);
-const tabs={sum:'الملخص',cust:'العملاء',sales:'صادر (بيع)',buys:'وارد (خامات)',pays:'تحصيلات',exps:'مصروفات',emps:'الموظفين',mfg:'تصنيع للغير',rep:'تقرير شهري'};
+const tabs={sum:'الملخص',cust:'العملاء',sales:'صادر (بيع)',buys:'وارد (خامات)',pays:'تحصيلات',exps:'مصروفات',emps:'الموظفين',mfg:'تصنيع للغير',stock:'المخزون',rep:'تقرير شهري'};
 const bal=c=>sum(D.sales.filter(x=>x.c===c),'total')-sum(D.pays.filter(x=>x.c===c),'amt');
 const custOpts=()=>'<option value="">اختر العميل</option>'+D.customers.map(c=>`<option>${esc(c.name)}</option>`).join('');
 // form definitions
@@ -95,7 +95,7 @@ function dg(o){if(dr)drs.push(dr);dr=o;render();window.scrollTo(0,0)}
 function back(){dr=drs.pop()||null;render();window.scrollTo(0,0)}
 function render(){nav();if(!sb)return;const m=document.getElementById('m');
  if(dr){m.innerHTML=drillView();return}
- if(tab=='sum')m.innerHTML=summary();else if(tab=='cust')m.innerHTML=custView();else if(tab=='emps')m.innerHTML=empView();else if(tab=='rep')m.innerHTML=repView();else m.innerHTML=formView(tab);
+ if(tab=='sum')m.innerHTML=summary();else if(tab=='cust')m.innerHTML=custView();else if(tab=='emps')m.innerHTML=empView();else if(tab=='rep')m.innerHTML=repView();else if(tab=='stock')m.innerHTML=stockView();else m.innerHTML=formView(tab);
  if(F[tab]){live()}}
 function summary(){
  const s=sum(D.sales,'total'),p=sum(D.pays,'amt'),b=sum(D.buys,'total'),bp=sum(D.buys,'paid'),e=sum(D.exps,'amt');
@@ -103,7 +103,7 @@ function summary(){
  const k=(t,v,c='',o)=>`<div class="k${o?' tap':''}"${o?` onclick='dg(${JSON.stringify(o)})'`:''}>${t}<b class="${c}">${f(v)}</b></div>`;
  const pn=P.length?`<div class="card pend" style="margin-bottom:10px"><span class="badge">منتظر موافقة</span> ${P.length} عملية بيع بإجمالي ${f(sum(P.map(p=>p.data),'total'))} — <b>غير محسوبة</b> في الأرقام دي لحد الموافقة (من تبويب صادر)</div>`:'';
  const pm2=PM.length?`<div class="card pend" style="margin-bottom:10px"><span class="badge">منتظر موافقة</span> ${PM.length} تصنيع للغير بإجمالي ${f(sum(PM.map(p=>p.data),'total'))} — <b>غير محسوب</b> لحد الموافقة (من تبويب تصنيع للغير)</div>`:'';
- return pn+pm2+`<div class="grid">${k('إجمالي المبيعات',s,'grn',{k:'list',t:'sales'})}${k('إجمالي التحصيل',p,'grn',{k:'list',t:'pays'})}${k('مستحق عند العملاء',s-p,'red',{k:'custs'})}${k('إجمالي الخامات',b,'',{k:'list',t:'buys'})}${k('مستحق للموردين',b-bp,'red',{k:'sups'})}${k('إجمالي المصروفات',e,'',{k:'list',t:'exps'})}${k('تصنيع للغير',sum(D.mfg,'total'),'grn',{k:'list',t:'mfg'})}${k('مستحق تصنيع للغير',sum(D.mfg,'total')-sum(D.mfg,'paid'),'red',{k:'list',t:'mfg'})}<div class="k tap" style="grid-column:1/-1" onclick='dg({k:"emps"})'>الموظفين (${D.emps.length}) · إجمالي المرتبات الأسبوعية<b>${f(sum(D.emps,'salary'))}</b></div></div>
+ return `<button class="p" style="margin:0 0 12px" onclick="backup()">⬇ نسخة احتياطية كاملة (تنزيل ملف)</button>`+pn+pm2+`<div class="grid">${k('إجمالي المبيعات',s,'grn',{k:'list',t:'sales'})}${k('إجمالي التحصيل',p,'grn',{k:'list',t:'pays'})}${k('مستحق عند العملاء',s-p,'red',{k:'custs'})}${k('إجمالي الخامات',b,'',{k:'list',t:'buys'})}${k('مستحق للموردين',b-bp,'red',{k:'sups'})}${k('إجمالي المصروفات',e,'',{k:'list',t:'exps'})}${k('تصنيع للغير',sum(D.mfg,'total'),'grn',{k:'list',t:'mfg'})}${k('مستحق تصنيع للغير',sum(D.mfg,'total')-sum(D.mfg,'paid'),'red',{k:'list',t:'mfg'})}<div class="k tap" style="grid-column:1/-1" onclick='dg({k:"emps"})'>الموظفين (${D.emps.length}) · إجمالي المرتبات الأسبوعية<b>${f(sum(D.emps,'salary'))}</b></div></div>
  <div class="card" style="margin-top:10px">صافي النقدية (تحصيل − مدفوع للموردين − مصروفات)<div class="tot ${net<0?'red':'grn'}">${f(net)} جنيه</div>
  <small>الربح التقديري (مبيعات − خامات − مصروفات): ${f(s-b-e)}</small></div>
  <div class="card"><b>نسخة احتياطية</b><div class="bar" style="margin-top:8px"><button class="s" onclick="backup()">حفظ نسخة (ملف)</button><label class="s lb">استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div>
@@ -118,10 +118,11 @@ async function addC(){const name=cn.value.trim();if(!name)return;if(D.customers.
 async function delCN(nm){const i=D.customers.findIndex(c=>c.name==nm);if(i<0)return;const n0=D.customers.length;await delC(i);if(D.customers.length<n0){dr=null;drs=[];render()}}
 async function delC(i){const c=D.customers[i];if(D.sales.concat(D.pays,P.map(p=>p.data)).some(x=>x.c==c.name))return alert('عليه حركات، مينفعش يتمسح');if(confirm('مسح العميل؟')){D.customers.splice(i,1);await save();render()}}
 function formView(t){const d=F[t];
- const inp=d.fields.map(([k,l,ty,op])=>`<label>${l}</label>`+(ty=='sel'?`<select id="f_${k}">${op.map(o=>`<option>${o}</option>`).join('')}</select>`:ty=='cust'?`<select id="f_${k}">${custOpts()}</select>`:`<input id="f_${k}" type="${ty=='number'?'number':ty}" ${ty=='number'?'inputmode="decimal" step="any"':''} ${ty=='date'?`value="${today()}"`:''}>`)).join('');
+ const inp=d.fields.map(([k,l,ty,op])=>`<label>${l}</label>`+(ty=='sel'?`<select id="f_${k}">${op.map(o=>`<option>${o}</option>`).join('')}</select>`:ty=='cust'?`<select id="f_${k}">${custOpts()}</select>`:`<input id="f_${k}" ${k=='item'&&t=='sales'?'list="stkf"':k=='item'&&t=='buys'?'list="stkr"':''} type="${ty=='number'?'number':ty}" ${ty=='number'?'inputmode="decimal" step="any"':''} ${ty=='date'?`value="${today()}"`:''}>`)).join('');
  const pend=t=='sales'?pendView():t=='mfg'?pendMView():'';
  const fl=FL[t]||{};
- return `<div class="card"><b>${d.title}</b>${inp}${d.calc?`<div class="tot">${d.calcLabel}: <span id="calc">0</span> <div id="ex" style="font-weight:normal"></div></div>`:''}<button class="p" onclick="add('${t}')">${t=='sales'||t=='mfg'?'حفظ (منتظر موافقة)':'حفظ'}</button></div>
+ const dl2=(id,ty)=>`<datalist id="${id}">${D.stock.filter(x=>x.type==ty).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`;
+ return dl2('stkf','fin')+dl2('stkr','raw')+`<div class="card"><b>${d.title}</b>${inp}${d.calc?`<div class="tot">${d.calcLabel}: <span id="calc">0</span> <div id="ex" style="font-weight:normal"></div></div>`:''}<button class="p" onclick="add('${t}')">${t=='sales'||t=='mfg'?'حفظ (منتظر موافقة)':'حفظ'}</button></div>
  ${pend}<div class="card filt"><b>🔎 فلتر بالتاريخ</b><div class="row"><div><label>من</label><input type="date" id="ff" value="${fl.f||''}" onchange="setF('${t}')"></div><div><label>إلى</label><input type="date" id="ft" value="${fl.t||''}" onchange="setF('${t}')"></div></div><button class="chip" onclick="monthF('${t}')">الشهر ده</button> <button class="chip" onclick="clrF('${t}')">مسح الفلتر</button></div>
  <div id="lst">${lstHtml(t)}</div>`}
 const FL={};
@@ -165,7 +166,33 @@ async function addAdv(i){const a=n(ea_a.value);if(!a)return alert('اكتب ال
 async function addAbs(i){const d=n(eb_dd.value);if(!d)return alert('اكتب عدد الأيام');(D.emps[i].abs=D.emps[i].abs||[]).push({date:eb_d.value||today(),days:d,note:eb_n.value.trim()});await save();render()}
 async function delAA(i,k,j){if(confirm('مسح السطر؟')){D.emps[i][k].splice(j,1);await save();render()}}
 async function delE(i){if(confirm('مسح الموظف وكل حسابه؟')){D.emps.splice(i,1);await save();dr=null;drs=[];render()}}
+function stmtView(nm){const c=D.customers.find(x=>x.name==nm)||{name:nm,phone:''};
+ const rows=[...D.sales.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'بيع: '+(r.item||'')+' ('+f(n(r.qty))+' × '+f(n(r.price))+(n(r.disc)?' − '+f(n(r.disc)):'')+')',db:n(r.total),cr:0})),...D.pays.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'تحصيل'+(r.note?': '+r.note:''),db:0,cr:n(r.amt)}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ let run=0;const body=rows.map(r=>{run+=r.db-r.cr;return `<tr><td>${esc(r.d)}</td><td style="white-space:normal">${esc(r.t)}</td><td>${r.db?f(r.db):''}</td><td class="${r.cr?'grn':''}">${r.cr?f(r.cr):''}</td><td><b>${f(run)}</b></td></tr>`}).join('');
+ const pe=P.filter(p=>p.data.c==nm);
+ return `<div class="noprint"><button class="back" onclick="back()">› رجوع</button></div><div class="onlyprint"><h2 style="margin:0">كشف حساب عميل</h2><small>تاريخ الطباعة ${today()}</small></div>
+ <div class="card rp"><b style="font-size:20px">${esc(nm)}</b> <small>${esc(c.phone)}</small><div class="grid" style="margin-top:10px"><div class="k">إجمالي المبيعات<b>${f(sum(D.sales.filter(r=>r.c==nm),'total'))}</b></div><div class="k">إجمالي التحصيل<b class="grn">${f(sum(D.pays.filter(r=>r.c==nm),'amt'))}</b></div></div><div class="tot ${run>0?'red':'grn'}">الرصيد المتبقي على العميل: ${f(run)} جنيه</div></div>
+ <div class="card tw rp"><table><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>له (دفع)</th><th>الرصيد</th></tr>${body||'<tr><td colspan=5>لا توجد حركات</td></tr>'}</table></div>
+ ${pe.length?`<div class="card pend"><span class="badge">منتظر موافقة</span> ${pe.length} بيع (${f(sum(pe.map(p=>p.data),'total'))}) غير محسوب في الكشف</div>`:''}
+ <div class="noprint"><button class="p" onclick="window.print()">🖨 طباعة / حفظ PDF</button><small style="display:block;margin-top:8px">من نافذة الطباعة اختار "حفظ كـ PDF" وابعته واتساب.</small></div>`}
+function stkQ(it){const nm=(it.name||'').trim(),m=r=>(r.item||'').trim()==nm;
+ const rc=it.type=='raw'?sum(D.buys.filter(m),'qty'):0,sd=it.type=='fin'?sum(D.sales.filter(m),'qty'):0,aj=sum(it.adj||[],'qty');
+ return {rc,sd,aj,op:n(it.open),q:n(it.open)+rc+aj-sd}}
+const stkLi=(it,i)=>{const x=stkQ(it);return `<div class="li" onclick='dg({k:"stk",i:${i}})'><div><b style="color:var(--tx)">${esc(it.name)}</b><small>${it.type=='raw'?'خامة':'منتج جاهز'}</small></div><b class="${x.q<=0?'red':'grn'}">${f(x.q)} <small>${esc(it.unit||'')}</small></b></div>`};
+function stockView(){const g=ty=>D.stock.map((it,i)=>[it,i]).filter(([it])=>it.type==ty).map(([it,i])=>stkLi(it,i)).join('')||'<div class="card"><small>لا يوجد</small></div>';
+ return `<div class="card"><b>صنف مخزون جديد</b><label>الاسم (لازم يطابق اسم الصنف في البيع أو الوارد)</label><input id="sn"><label>النوع</label><select id="sty"><option value="fin">منتج جاهز (بينقص بالبيع المعتمد)</option><option value="raw">خامة (بتزيد بالوارد)</option></select><label>الوحدة (متر، كجم، قطعة...)</label><input id="su"><label>الكمية الافتتاحية الموجودة دلوقتي</label><input id="sq" type="number" inputmode="decimal"><button class="p" onclick="addS()">إضافة</button></div>
+ <b style="display:block;margin:6px 4px">منتجات جاهزة</b>${g('fin')}<b style="display:block;margin:6px 4px">خامات</b>${g('raw')}`}
+async function addAdj(i){const q=n(ak.value);if(!q)return alert('اكتب الكمية');(D.stock[i].adj=D.stock[i].adj||[]).push({date:today(),qty:q,note:an.value.trim()});await save();render()}
+async function delAdj(i,j){if(confirm('مسح الحركة؟')){D.stock[i].adj.splice(j,1);await save();render()}}
+async function delS(i){if(confirm('مسح الصنف من المخزون؟ (مش بيمسح مبيعات ولا وارد)')){D.stock.splice(i,1);await save();dr=drs.pop()||null;render()}}
+async function addS(){const name=sn.value.trim();if(!name)return alert('اكتب الاسم');if(D.stock.some(x=>x.name.trim()==name&&x.type==sty.value))return alert('الصنف موجود');D.stock.push({name,type:sty.value,unit:su.value.trim(),open:n(sq.value),adj:[]});await save();render()}
 function drillView(){
+ if(dr.k=='stmt')return stmtView(decodeURIComponent(dr.n));
+ if(dr.k=='stk'){const i=dr.i,it=D.stock[i];if(!it){dr=null;return ''}const x=stkQ(it),u=esc(it.unit||'');
+  return `<button class="back" onclick="back()">› رجوع</button><div class="card"><b>${esc(it.name)}</b> <small>${it.type=='raw'?'خامة':'منتج جاهز'}</small><div class="tot ${x.q<=0?'red':'grn'}">الموجود: ${f(x.q)} ${u}</div>
+  <div class="dt"><span>الافتتاحي</span><b>${f(x.op)}</b></div>${it.type=='raw'?`<div class="dt"><span>وارد (من الخامات المسجلة)</span><b class="grn">+${f(x.rc)}</b></div>`:`<div class="dt"><span>مباع (مبيعات معتمدة)</span><b class="red">−${f(x.sd)}</b></div>`}<div class="dt"><span>حركات يدوية</span><b>${x.aj>=0?'+':''}${f(x.aj)}</b></div></div>
+  <div class="card"><b>حركة يدوية</b><small style="display:block">موجب = إنتاج أو توريد، سالب = استهلاك أو تالف</small><label>الكمية (+/−)</label><input id="ak" type="number" inputmode="decimal"><label>ملاحظة</label><input id="an"><button class="p" onclick="addAdj(${i})">حفظ الحركة</button>${(it.adj||[]).map((a,j)=>`<div class="dt"><span>${esc(a.date)} ${esc(a.note||'')}</span><span><b>${n(a.qty)>0?'+':''}${f(n(a.qty))}</b> <button class="x" onclick="delAdj(${i},${j})">✕</button></span></div>`).reverse().join('')}</div>
+  <button class="p" style="background:#3a1a1a;color:var(--er)" onclick="delS(${i})">🗑 مسح الصنف</button>`}
  if(dr.k=='emps')return hd('الموظفين',f(sum(D.emps,'salary'))+' جنيه مرتبات أسبوعية')+(D.emps.map(empLi).join('')||'<div class="card">لا يوجد موظفين (ضيفهم من تبويب الموظفين)</div>')
  if(dr.k=='emp'){const i=dr.i,e=D.emps[i];if(!e){dr=null;return ''}const m=empMonth(e);
   const rowsA=(e.adv||[]).map((x,j)=>`<div class="dt"><span>${esc(x.date)}${x.note?' · '+esc(x.note):''}</span><b>${f(n(x.amt))} <button class="x" onclick="delAA(${i},'adv',${j})">✕</button></b></div>`).reverse().join('')||'<small>لا يوجد</small>';
@@ -183,7 +210,7 @@ function drillView(){
  if(dr.k=='cust'){const nm=decodeURIComponent(dr.n),c=D.customers.find(x=>x.name==nm)||{name:nm,phone:''};
   const ss=D.sales.map((r,i)=>[r,i]).filter(([r])=>r.c==nm),pp=D.pays.map((r,i)=>[r,i]).filter(([r])=>r.c==nm),pe=P.filter(p=>p.data.c==nm);
   const st=sum(ss.map(x=>x[0]),'total'),pt=sum(pp.map(x=>x[0]),'amt');
-  return `<button class="back" onclick="back()">› رجوع</button><div class="card"><b>${esc(nm)}</b> <small>${esc(c.phone)}</small><div class="grid" style="margin-top:10px"><div class="k">مبيعات<b>${f(st)}</b></div><div class="k">تحصيل<b class="grn">${f(pt)}</b></div></div><div class="tot ${st-pt>0?'red':'grn'}">المتبقي: ${f(st-pt)} جنيه</div>${D.customers.some(x=>x.name==nm)?`<button class="p" style="background:#3a1a1a;color:var(--er);margin-top:12px" onclick="delCN(decodeURIComponent('${dr.n}'))">🗑 مسح العميل</button>`:''}</div>`+
+  return `<button class="back" onclick="back()">› رجوع</button><div class="card"><b>${esc(nm)}</b> <small>${esc(c.phone)}</small><div class="grid" style="margin-top:10px"><div class="k">مبيعات<b>${f(st)}</b></div><div class="k">تحصيل<b class="grn">${f(pt)}</b></div></div><div class="tot ${st-pt>0?'red':'grn'}">المتبقي: ${f(st-pt)} جنيه</div><button class="p" onclick='dg({k:"stmt",n:"${encodeURIComponent(nm)}"})'>📄 كشف حساب (طباعة / PDF)</button>${D.customers.some(x=>x.name==nm)?`<button class="p" style="background:#3a1a1a;color:var(--er);margin-top:12px" onclick="delCN(decodeURIComponent('${dr.n}'))">🗑 مسح العميل</button>`:''}</div>`+
   (pe.length?`<div class="card pend"><span class="badge">منتظر موافقة</span> ${pe.length} بيع (${f(sum(pe.map(p=>p.data),'total'))}) غير محسوب</div>`:'')+
   `<b style="display:block;margin:6px 4px">المبيعات</b>`+(ss.map(([r,i])=>liHtml('sales',r,i)).reverse().join('')||'<div class="card"><small>لا يوجد</small></div>')+
   `<b style="display:block;margin:6px 4px">التحصيلات</b>`+(pp.map(([r,i])=>liHtml('pays',r,i)).reverse().join('')||'<div class="card"><small>لا يوجد</small></div>')}
@@ -253,8 +280,8 @@ function csv(t){let head,rows;
  else{head=F[t].cols.map(c=>c[1]);rows=D[t].map(r=>F[t].cols.map(([k])=>r[k]??''))}
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
  dl(t+'-'+today()+'.csv','\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
-function backup(){dl('factory-backup-'+today()+'.json',JSON.stringify(D),'application/json')}
-async function restore(el){const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!x.sales)throw 0;if(confirm('هيستبدل البيانات الحالية (ما عدا المبيعات المعتمدة). المبيعات اللي في الملف هتتحول لمنتظرة موافقة. متأكد؟')){const old=D.sales,oldm=D.mfg;for(const r of (x.sales||[]))await addPending({...r,id:undefined});for(const r of (x.mfg||[]))await addPendingM({...r,id:undefined});D=x;D.sales=old;D.mfg=oldm;Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});await save();await pull();render()}}catch(e){alert('ملف غلط')}};r.readAsText(el.files[0])}
+function backup(){dl('factory-backup-'+today()+'.json',JSON.stringify({...D,_pending_sales:P.map(p=>p.data),_pending_mfg:PM.map(p=>p.data),_exported:new Date().toISOString(),_build:BUILD}),'application/json')}
+async function restore(el){const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!x.sales)throw 0;if(confirm('هيستبدل البيانات الحالية (ما عدا المبيعات المعتمدة). المبيعات اللي في الملف هتتحول لمنتظرة موافقة. متأكد؟')){const old=D.sales,oldm=D.mfg;for(const r of (x.sales||[]))await addPending({...r,id:undefined});for(const r of (x.mfg||[]))await addPendingM({...r,id:undefined});Object.keys(x).forEach(k=>{if(k[0]=='_')delete x[k]});D=x;D.sales=old;D.mfg=oldm;Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});await save();await pull();render()}}catch(e){alert('ملف غلط')}};r.readAsText(el.files[0])}
 
 const SB_URL='https://jensowhfvvazuefcjjlo.supabase.co',SB_KEY='sb_publishable_vW-vjWxlkvgbUzdVj2CnEw__Skkd2mU';
 const sb=supabase.createClient(SB_URL,SB_KEY);
