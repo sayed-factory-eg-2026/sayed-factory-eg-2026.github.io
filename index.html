@@ -48,13 +48,17 @@ th{color:var(--gold);font-weight:600;text-align:right;padding:8px 6px;border-bot
 #login .card{margin-top:18px}#lerr{color:var(--er);margin-top:8px;font-size:14px;min-height:20px}
 </style></head><body>
 <div class="hero"><div class="brand"><div class="logo">🏭</div><div><div class="ttl">إدارة المصنع</div><div class="sub2">مبيعات · خامات · تحصيلات · مصروفات</div></div></div>
-<div class="who"><span class="st" id="st">...</span><button onclick="logout()">خروج</button></div></div>
+<div class="who"><span class="st" id="st">...</span><span id="nm" style="font-weight:800;font-size:17px;flex:1;text-align:center;color:var(--gold2)"></span><button onclick="logout()">خروج</button></div></div>
 <div id="mod"><div class="card"><b id="mt">كود الموافقة</b><label id="ml"></label><input id="mc" type="password" autocomplete="off"><div id="me" style="color:var(--er);min-height:20px;font-size:14px;margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="p" id="mok" style="margin-top:0">تأكيد</button><button class="s" id="mno">إلغاء</button></div></div></div>
-<div id="login" style="display:none"><div class="card"><b>تسجيل الدخول</b><label>الإيميل</label><input id="le" type="email" autocomplete="username"><label>الباسورد</label><input id="lp" type="password" autocomplete="current-password"><div id="lerr"></div><button class="p" id="lbtn" onclick="doLogin()">دخول</button></div></div>
+<div id="login" style="display:none"><div class="card"><b>تسجيل الدخول</b><label>اسم المستخدم</label><input id="le" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:right"><label>الباسورد</label><input id="lp" type="password" autocomplete="current-password"><div id="lerr"></div><button class="p" id="lbtn" onclick="doLogin()">دخول</button></div></div>
 <div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='factory_v1';
+const DOMAIN='@factory-app.example.com';
+const NAMES={abohamza:'سيد طارق',tika:'محمد طارق'};  // username -> display name
+const toEmail=u=>{u=u.trim();return u.includes('@')?u:u.toLowerCase()+DOMAIN};
+const toUser=e=>e.endsWith(DOMAIN)?e.slice(0,-DOMAIN.length):e;
 const EMPTY=()=>({customers:[],sales:[],buys:[],pays:[],exps:[],emps:[]});
 let D=EMPTY(),VER=0,P=[],dr=null,drs=[];
 let tab='sum';
@@ -218,7 +222,7 @@ async function save(){
 async function boot(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){showLogin();return}
- document.querySelector('.hero').classList.remove('lg');$('login').style.display='none';$('app').style.display='block';
+ document.querySelector('.hero').classList.remove('lg');$('nm').textContent=NAMES[toUser(session.user.email||'')]||'';$('login').style.display='none';$('app').style.display='block';
  if(await pull(true)){
   try{const old=JSON.parse(localStorage.getItem(KEY)||'null');
    const has=o=>o&&Object.keys(EMPTY()).some(k=>(o[k]||[]).length);
@@ -227,8 +231,8 @@ async function boot(){
  setInterval(async()=>{const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName))return;const v=VER,pl=P.length;if(await pull()&&(VER!==v||P.length!==pl))render()},20000)}
 function showLogin(){document.querySelector('.hero').classList.add('lg');$('app').style.display='none';$('login').style.display='block'}
 async function doLogin(){const b=$('lbtn');b.disabled=true;$('lerr').textContent='';
- const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});
- b.disabled=false;if(error){$('lerr').textContent='الإيميل أو الباسورد غلط';return}
+ const {error}=await sb.auth.signInWithPassword({email:toEmail($('le').value),password:$('lp').value});
+ b.disabled=false;if(error){$('lerr').textContent='اسم المستخدم أو الباسورد غلط';return}
  boot()}
 async function logout(){await sb.auth.signOut();location.reload()}
 boot();
