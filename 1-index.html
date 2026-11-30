@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة المصنع</title><meta name="theme-color" content="#6b1d3f">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#141416;--card2:#1c1c20;--tx:#f3efe8;--mu:#a49d92;--bd:#2c2a2e;--pr:#a63a68;--pr2:#6b1d3f;--gold:#e0bb62;--gold2:#f1d98f;--ok:#6fd3a0;--er:#f2a09a;--sh:0 6px 18px rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:16px;max-width:520px;margin-inline:auto;padding-bottom:30px;color-scheme:dark}
+.hero{background:linear-gradient(135deg,#4a1230 0%,#6b1d3f 50%,#a63a68 120%);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 26px;border-radius:0 0 28px 28px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:auto auto -60px -40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(241,217,143,.35),transparent 70%)}
+.brand{display:flex;align-items:center;gap:12px;position:relative}
+.logo{width:54px;height:54px;min-width:54px;border-radius:16px;background:linear-gradient(145deg,var(--gold2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.ttl{font-weight:800;font-size:20px;line-height:1.2}.sub2{font-size:13px;opacity:.85;margin-top:2px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;position:relative}
+.st{font-size:13px;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:99px}.st.ok{color:#b9f3d3}.st.bad{color:#ffb4ad}
+.hero button{width:auto;padding:6px 14px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;font:inherit;font-size:14px}
+#app,#login{padding:0 12px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--card);padding:5px;border-radius:16px;box-shadow:var(--sh);margin:-16px 0 14px;border:1px solid var(--bd);scrollbar-width:none}
+nav button{flex:1 0 auto;border:0;background:transparent;border-radius:12px;font:inherit;font-weight:600;color:var(--mu);padding:10px 12px;font-size:15px;white-space:nowrap}
+nav button.on{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;box-shadow:0 3px 10px rgba(166,58,104,.4)}
+main{padding:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.tot{background:var(--card2);border:1px dashed var(--gold);padding:10px;border-radius:12px;margin-top:10px;font-weight:700;text-align:center}
+button.p{background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;border:0;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;margin-top:12px}
+button.s,label.lb{background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:9px 14px;border-radius:12px;font:inherit;font-size:15px;display:inline-block;margin:0;cursor:pointer}
+button.x{background:transparent;color:var(--er);border:0;font-size:16px}
+.bar{display:flex;gap:8px;margin-bottom:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;font-size:14px;color:var(--mu);box-shadow:var(--sh)}.k b{display:block;font-size:20px;margin-top:6px;color:var(--gold2)}
+.red,.k b.red{color:var(--er)}.grn,.k b.grn{color:var(--ok)}
+small{color:var(--mu)}
+.tw{overflow-x:auto;padding:6px}table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--gold);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}td{padding:8px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}
+#login .card{margin-top:18px}#lerr{color:var(--er);margin-top:8px;font-size:14px;min-height:20px}
+</style></head><body>
+<div class="hero"><div class="brand"><div class="logo">🏭</div><div><div class="ttl">إدارة المصنع</div><div class="sub2">مبيعات · خامات · تحصيلات · مصروفات</div></div></div>
+<div class="who"><span class="st" id="st">...</span><button onclick="logout()">خروج</button></div></div>
+<div id="login" style="display:none"><div class="card"><b>تسجيل الدخول</b><label>الإيميل</label><input id="le" type="email" autocomplete="username"><label>الباسورد</label><input id="lp" type="password" autocomplete="current-password"><div id="lerr"></div><button class="p" id="lbtn" onclick="doLogin()">دخول</button></div></div>
+<div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='factory_v1';
+const EMPTY=()=>({customers:[],sales:[],buys:[],pays:[],exps:[]});
+let D=EMPTY(),VER=0;
+let tab='sum';
+
+const n=v=>parseFloat(v)||0;
+const f=v=>(Math.round(v*100)/100).toLocaleString('en-US');
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=(a,k)=>a.reduce((s,x)=>s+n(x[k]),0);
+const tabs={sum:'الملخص',cust:'العملاء',sales:'صادر (بيع)',buys:'وارد (خامات)',pays:'تحصيلات',exps:'مصروفات'};
+const bal=c=>sum(D.sales.filter(x=>x.c===c),'total')-sum(D.pays.filter(x=>x.c===c),'amt');
+const custOpts=()=>'<option value="">اختر العميل</option>'+D.customers.map(c=>`<option>${esc(c.name)}</option>`).join('');
+// form definitions
+const F={
+ sales:{title:'صادر (بيع / توريد لعميل)',fields:[['date','التاريخ','date'],['c','العميل','cust'],['item','الصنف (مثلاً خرطوم 20 مم)','text'],['qty','الكمية','number'],['price','سعر الوحدة','number'],['disc','خصم','number']],
+  calc:r=>n(r.qty)*n(r.price)-n(r.disc),calcLabel:'الإجمالي',cols:[['date','التاريخ'],['c','العميل'],['item','الصنف'],['qty','الكمية'],['price','السعر'],['disc','خصم'],['total','الإجمالي']]},
+ buys:{title:'وارد (خامات / مشتريات)',fields:[['date','التاريخ','date'],['sup','المورد','text'],['item','الخامة','text'],['qty','الكمية','number'],['price','سعر الوحدة','number'],['paid','المدفوع للمورد','number']],
+  calc:r=>n(r.qty)*n(r.price),calcLabel:'الإجمالي',extra:r=>'المتبقي للمورد: '+f(n(r.qty)*n(r.price)-n(r.paid)),cols:[['date','التاريخ'],['sup','المورد'],['item','الخامة'],['qty','الكمية'],['price','السعر'],['total','الإجمالي'],['paid','المدفوع']]},
+ pays:{title:'تحصيل من عميل',fields:[['date','التاريخ','date'],['c','العميل','cust'],['amt','المبلغ','number'],['note','ملاحظة','text']],cols:[['date','التاريخ'],['c','العميل'],['amt','المبلغ'],['note','ملاحظة']]},
+ exps:{title:'مصروف',fields:[['date','التاريخ','date'],['cat','النوع (كهرباء، مرتبات، صيانة...)','text'],['amt','المبلغ','number'],['note','ملاحظة','text']],cols:[['date','التاريخ'],['cat','النوع'],['amt','المبلغ'],['note','ملاحظة']]}
+};
+function nav(){document.getElementById('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
+function go(t){tab=t;render()}
+function render(){nav();if(!sb)return;const m=document.getElementById('m');
+ if(tab=='sum')m.innerHTML=summary();else if(tab=='cust')m.innerHTML=custView();else m.innerHTML=formView(tab);
+ if(F[tab]){live()}}
+function summary(){
+ const s=sum(D.sales,'total'),p=sum(D.pays,'amt'),b=sum(D.buys,'total'),bp=sum(D.buys,'paid'),e=sum(D.exps,'amt');
+ const net=p-bp-e;
+ const k=(t,v,c='')=>`<div class="k">${t}<b class="${c}">${f(v)}</b></div>`;
+ return `<div class="grid">${k('إجمالي المبيعات',s)}${k('إجمالي التحصيل',p,'grn')}${k('مستحق عند العملاء',s-p,'red')}${k('إجمالي الخامات',b)}${k('مستحق للموردين',b-bp,'red')}${k('إجمالي المصروفات',e)}</div>
+ <div class="card" style="margin-top:10px">صافي النقدية (تحصيل − مدفوع للموردين − مصروفات)<div class="tot ${net<0?'red':'grn'}">${f(net)} جنيه</div>
+ <small>الربح التقديري (مبيعات − خامات − مصروفات): ${f(s-b-e)}</small></div>
+ <div class="card"><b>نسخة احتياطية</b><div class="bar" style="margin-top:8px"><button class="s" onclick="backup()">حفظ نسخة (ملف)</button><label class="s lb">استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div>
+ <small>البيانات محفوظة على السيرفر ومشتركة بين كل المسجلين. خد نسخة احتياطية من وقت لوقت.</small></div>`}
+function custView(){
+ const rows=D.customers.map((c,i)=>{const s=sum(D.sales.filter(x=>x.c==c.name),'total'),p=sum(D.pays.filter(x=>x.c==c.name),'amt');
+  return `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${f(s)}</td><td>${f(p)}</td><td class="${s-p>0?'red':'grn'}"><b>${f(s-p)}</b></td><td><button class="x" onclick="delC(${i})">✕</button></td></tr>`}).join('');
+ return `<div class="card"><b>عميل جديد</b><label>الاسم</label><input id="cn"><label>التليفون</label><input id="cp" type="tel"><button class="p" onclick="addC()">إضافة</button></div>
+ <div class="bar"><button class="s" onclick="csv('cust')">تصدير Excel/CSV</button></div>
+ <div class="card tw"><table><tr><th>العميل</th><th>التليفون</th><th>مبيعات</th><th>تحصيل</th><th>المتبقي</th><th></th></tr>${rows||'<tr><td colspan=6>لا يوجد عملاء</td></tr>'}</table></div>`}
+async function addC(){const name=cn.value.trim();if(!name)return;if(D.customers.some(c=>c.name==name))return alert('العميل موجود');D.customers.push({name,phone:cp.value.trim()});await save();render()}
+async function delC(i){const c=D.customers[i];if(D.sales.concat(D.pays).some(x=>x.c==c.name))return alert('عليه حركات، مينفعش يتمسح');if(confirm('مسح العميل؟')){D.customers.splice(i,1);await save();render()}}
+function formView(t){const d=F[t];
+ const inp=d.fields.map(([k,l,ty])=>`<label>${l}</label>`+(ty=='cust'?`<select id="f_${k}">${custOpts()}</select>`:`<input id="f_${k}" type="${ty=='number'?'number':ty}" ${ty=='number'?'inputmode="decimal" step="any"':''} ${ty=='date'?`value="${today()}"`:''}>`)).join('');
+ const rows=D[t].map((r,i)=>`<tr>${d.cols.map(([k])=>`<td>${esc(['qty','price','disc','total','paid','amt'].includes(k)?f(n(r[k])):r[k])}</td>`).join('')}<td><button class="x" onclick="del('${t}',${i})">✕</button></td></tr>`).reverse().join('');
+ const tot=t=='sales'?sum(D.sales,'total'):t=='buys'?sum(D.buys,'total'):t=='pays'?sum(D.pays,'amt'):sum(D.exps,'amt');
+ return `<div class="card"><b>${d.title}</b>${inp}${d.calc?`<div class="tot">${d.calcLabel}: <span id="calc">0</span> <div id="ex" style="font-weight:normal"></div></div>`:''}<button class="p" onclick="add('${t}')">حفظ</button></div>
+ <div class="bar"><button class="s" onclick="csv('${t}')">تصدير Excel/CSV</button><span style="align-self:center">المجموع: <b>${f(tot)}</b></span></div>
+ <div class="card tw"><table><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${rows||`<tr><td colspan=${d.cols.length+1}>لا توجد بيانات</td></tr>`}</table></div>`}
+function read(t){const r={};F[t].fields.forEach(([k])=>r[k]=document.getElementById('f_'+k).value);return r}
+function live(){const d=F[tab];if(!d.calc)return;const u=()=>{const r=read(tab);calc.textContent=f(d.calc(r));ex.textContent=d.extra?d.extra(r):''};F[tab].fields.forEach(([k])=>document.getElementById('f_'+k).addEventListener('input',u));u()}
+async function add(t){const d=F[t],r=read(t);
+ if(d.fields.some(([k,,ty])=>ty=='cust')&&!r.c)return alert('اختار العميل (ضيفه من تبويب العملاء الأول)');
+ if(t=='pays'||t=='exps'){if(!n(r.amt))return alert('اكتب المبلغ')}else if(!n(r.qty)||!n(r.price))return alert('اكتب الكمية والسعر');
+ if(d.calc)r.total=d.calc(r);D[t].push(r);await save();render()}
+async function del(t,i){if(confirm('مسح السطر؟')){D[t].splice(i,1);await save();render()}}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function csv(t){let head,rows;
+ if(t=='cust'){head=['العميل','التليفون','مبيعات','تحصيل','المتبقي'];rows=D.customers.map(c=>{const s=sum(D.sales.filter(x=>x.c==c.name),'total'),p=sum(D.pays.filter(x=>x.c==c.name),'amt');return [c.name,c.phone,s,p,s-p]})}
+ else{head=F[t].cols.map(c=>c[1]);rows=D[t].map(r=>F[t].cols.map(([k])=>r[k]??''))}
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ dl(t+'-'+today()+'.csv','\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function backup(){dl('factory-backup-'+today()+'.json',JSON.stringify(D),'application/json')}
+async function restore(el){const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!x.sales)throw 0;if(confirm('هيستبدل البيانات الحالية. متأكد؟')){D=x;await save();render()}}catch(e){alert('ملف غلط')}};r.readAsText(el.files[0])}
+
+const SB_URL='https://jensowhfvvazuefcjjlo.supabase.co',SB_KEY='sb_publishable_vW-vjWxlkvgbUzdVj2CnEw__Skkd2mU';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+function status(t,c){const s=$('st');if(s){s.textContent=t;s.className='st '+(c||'')}}
+async function pull(first){
+ const {data,error}=await sb.from('app_data').select('data,version').eq('id',1).maybeSingle();
+ if(error){status('مفيش اتصال','bad');return false}
+ if(!data){const r=await sb.from('app_data').insert({id:1,data:EMPTY()}).select('data,version').single();if(r.error){status('خطأ','bad');return false}D=r.data.data;VER=r.data.version}
+ else{D=data.data;VER=data.version}
+ Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});
+ status('متصل ✓','ok');return true}
+async function save(){
+ status('جاري الحفظ...','');
+ const {data,error}=await sb.from('app_data').update({data:D,version:VER+1,updated_at:new Date().toISOString()}).eq('id',1).eq('version',VER).select('version');
+ if(error){status('فشل الحفظ','bad');alert('فشل الحفظ، تأكد من الإنترنت وحاول تاني');await pull();return}
+ if(!data.length){await pull();alert('حد تاني عدّل البيانات في نفس اللحظة. حدّثت الصفحة بآخر نسخة، كرر العملية.');return}
+ VER=data[0].version;status('تم الحفظ ✓','ok')}
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){showLogin();return}
+ $('login').style.display='none';$('app').style.display='block';
+ if(await pull(true)){
+  try{const old=JSON.parse(localStorage.getItem(KEY)||'null');
+   const has=o=>o&&Object.keys(EMPTY()).some(k=>(o[k]||[]).length);
+   if(has(old)&&!has(D)&&confirm('فيه بيانات قديمة على الموبايل ده. ترفعها للنظام المشترك؟')){D=old;Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});await save();localStorage.removeItem(KEY)}}catch(e){}
+  render()}
+ setInterval(async()=>{const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName))return;const v=VER;if(await pull()&&VER!==v)render()},20000)}
+function showLogin(){$('app').style.display='none';$('login').style.display='block'}
+async function doLogin(){const b=$('lbtn');b.disabled=true;$('lerr').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});
+ b.disabled=false;if(error){$('lerr').textContent='الإيميل أو الباسورد غلط';return}
+ boot()}
+async function logout(){await sb.auth.signOut();location.reload()}
+boot();
+</script></body></html>
