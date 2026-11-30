@@ -56,7 +56,7 @@ th{color:var(--gold);font-weight:600;text-align:right;padding:8px 6px;border-bot
 <div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const BUILD='20261130-mf1';
+const BUILD='20261130-mf2';
 fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&location.search!=='?v='+m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const KEY='factory_v1';
 const DOMAIN='@factory-app.example.com';
@@ -64,7 +64,7 @@ const NAMES={abohamza:'سيد طارق',tika:'محمد طارق',hamada:'حما�
 const toEmail=u=>{u=u.trim();return u.includes('@')?u:u.toLowerCase()+DOMAIN};
 const toUser=e=>e.endsWith(DOMAIN)?e.slice(0,-DOMAIN.length):e;
 const EMPTY=()=>({customers:[],sales:[],buys:[],pays:[],exps:[],emps:[],mfg:[]});
-let D=EMPTY(),VER=0,P=[],dr=null,drs=[];
+let D=EMPTY(),VER=0,P=[],PM=[];let dr=null,drs=[];
 let tab='sum';
 
 const n=v=>parseFloat(v)||0;
@@ -99,7 +99,8 @@ function summary(){
  const net=p-bp-e;
  const k=(t,v,c='',o)=>`<div class="k${o?' tap':''}"${o?` onclick='dg(${JSON.stringify(o)})'`:''}>${t}<b class="${c}">${f(v)}</b></div>`;
  const pn=P.length?`<div class="card pend" style="margin-bottom:10px"><span class="badge">منتظر موافقة</span> ${P.length} عملية بيع بإجمالي ${f(sum(P.map(p=>p.data),'total'))} — <b>غير محسوبة</b> في الأرقام دي لحد الموافقة (من تبويب صادر)</div>`:'';
- return pn+`<div class="grid">${k('إجمالي المبيعات',s,'',{k:'list',t:'sales'})}${k('إجمالي التحصيل',p,'grn',{k:'list',t:'pays'})}${k('مستحق عند العملاء',s-p,'red',{k:'custs'})}${k('إجمالي الخامات',b,'',{k:'list',t:'buys'})}${k('مستحق للموردين',b-bp,'red',{k:'sups'})}${k('إجمالي المصروفات',e,'',{k:'list',t:'exps'})}${k('تصنيع للغير',sum(D.mfg,'total'),'',{k:'list',t:'mfg'})}${k('مستحق تصنيع للغير',sum(D.mfg,'total')-sum(D.mfg,'paid'),'red',{k:'list',t:'mfg'})}<div class="k tap" style="grid-column:1/-1" onclick='dg({k:"emps"})'>الموظفين (${D.emps.length}) · إجمالي المرتبات الأسبوعية<b>${f(sum(D.emps,'salary'))}</b></div></div>
+ const pm2=PM.length?`<div class="card pend" style="margin-bottom:10px"><span class="badge">منتظر موافقة</span> ${PM.length} تصنيع للغير بإجمالي ${f(sum(PM.map(p=>p.data),'total'))} — <b>غير محسوب</b> لحد الموافقة (من تبويب تصنيع للغير)</div>`:'';
+ return pn+pm2+`<div class="grid">${k('إجمالي المبيعات',s,'',{k:'list',t:'sales'})}${k('إجمالي التحصيل',p,'grn',{k:'list',t:'pays'})}${k('مستحق عند العملاء',s-p,'red',{k:'custs'})}${k('إجمالي الخامات',b,'',{k:'list',t:'buys'})}${k('مستحق للموردين',b-bp,'red',{k:'sups'})}${k('إجمالي المصروفات',e,'',{k:'list',t:'exps'})}${k('تصنيع للغير',sum(D.mfg,'total'),'',{k:'list',t:'mfg'})}${k('مستحق تصنيع للغير',sum(D.mfg,'total')-sum(D.mfg,'paid'),'red',{k:'list',t:'mfg'})}<div class="k tap" style="grid-column:1/-1" onclick='dg({k:"emps"})'>الموظفين (${D.emps.length}) · إجمالي المرتبات الأسبوعية<b>${f(sum(D.emps,'salary'))}</b></div></div>
  <div class="card" style="margin-top:10px">صافي النقدية (تحصيل − مدفوع للموردين − مصروفات)<div class="tot ${net<0?'red':'grn'}">${f(net)} جنيه</div>
  <small>الربح التقديري (مبيعات − خامات − مصروفات): ${f(s-b-e)}</small></div>
  <div class="card"><b>نسخة احتياطية</b><div class="bar" style="margin-top:8px"><button class="s" onclick="backup()">حفظ نسخة (ملف)</button><label class="s lb">استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div>
@@ -116,10 +117,10 @@ async function delC(i){const c=D.customers[i];if(D.sales.concat(D.pays,P.map(p=>
 function formView(t){const d=F[t];
  const inp=d.fields.map(([k,l,ty,op])=>`<label>${l}</label>`+(ty=='sel'?`<select id="f_${k}">${op.map(o=>`<option>${o}</option>`).join('')}</select>`:ty=='cust'?`<select id="f_${k}">${custOpts()}</select>`:`<input id="f_${k}" type="${ty=='number'?'number':ty}" ${ty=='number'?'inputmode="decimal" step="any"':''} ${ty=='date'?`value="${today()}"`:''}>`)).join('');
  const rows=D[t].map((r,i)=>`<tr class="tp" onclick="dg({k:'item',t:'${t}',i:${i}})">${d.cols.map(([k])=>`<td>${esc(['qty','price','disc','total','paid','amt'].includes(k)?f(n(r[k])):r[k])}</td>`).join('')}<td><button class="x" onclick="event.stopPropagation();del('${t}',${i})">✕</button></td></tr>`).reverse().join('');
- const pend=t=='sales'?pendView():'';
+ const pend=t=='sales'?pendView():t=='mfg'?pendMView():'';
  const tot=t=='sales'?sum(D.sales,'total'):t=='buys'?sum(D.buys,'total'):t=='pays'?sum(D.pays,'amt'):t=='mfg'?sum(D.mfg,'total'):sum(D.exps,'amt');
- return `<div class="card"><b>${d.title}</b>${inp}${d.calc?`<div class="tot">${d.calcLabel}: <span id="calc">0</span> <div id="ex" style="font-weight:normal"></div></div>`:''}<button class="p" onclick="add('${t}')">${t=='sales'?'حفظ (منتظر موافقة)':'حفظ'}</button></div>
- ${pend}<div class="bar"><button class="s" onclick="csv('${t}')">تصدير Excel/CSV</button><span style="align-self:center">${t=='sales'?'المعتمد ':''}المجموع: <b>${f(tot)}</b></span></div>
+ return `<div class="card"><b>${d.title}</b>${inp}${d.calc?`<div class="tot">${d.calcLabel}: <span id="calc">0</span> <div id="ex" style="font-weight:normal"></div></div>`:''}<button class="p" onclick="add('${t}')">${t=='sales'||t=='mfg'?'حفظ (منتظر موافقة)':'حفظ'}</button></div>
+ ${pend}<div class="bar"><button class="s" onclick="csv('${t}')">تصدير Excel/CSV</button><span style="align-self:center">${t=='sales'||t=='mfg'?'المعتمد ':''}المجموع: <b>${f(tot)}</b></span></div>
  <div class="card tw"><table><tr>${d.cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>${rows||`<tr><td colspan=${d.cols.length+1}>لا توجد بيانات</td></tr>`}</table></div>`}
 const PRI={mfg:r=>[(r.c||'')+' · '+(r.item||''),(r.st||'')+' · متبقي '+f(n(r.total)-n(r.paid)),r.total],sales:r=>[r.c,r.item,r.total],pays:r=>[r.c,r.note,r.amt],buys:r=>[r.sup,r.item,r.total],exps:r=>[r.cat,r.note,r.amt]};
 const TT={sales:'المبيعات المعتمدة',pays:'التحصيلات',buys:'الخامات (وارد)',exps:'المصروفات',mfg:'تصنيع للغير'};
@@ -148,7 +149,7 @@ function drillView(){
   <div class="card"><b>غياب</b><div class="row"><input id="eb_d" type="date" value="${today()}"><input id="eb_dd" type="number" inputmode="decimal" placeholder="أيام"></div><input id="eb_n" placeholder="ملاحظة" style="margin-top:8px"><button class="p" onclick="addAbs(${i})">حفظ الغياب</button><div style="margin-top:10px">${rowsB}</div></div>
   <button class="p" style="background:#3a1a1a;color:var(--er)" onclick="delE(${i})">مسح الموظف</button>`}
  if(dr.k=='list'){const t=dr.t;const tot=t=='sales'?sum(D.sales,'total'):t=='buys'?sum(D.buys,'total'):t=='pays'?sum(D.pays,'amt'):t=='mfg'?sum(D.mfg,'total'):sum(D.exps,'amt');
-  return hd(TT[t],f(tot)+' جنيه')+(t=='sales'?pendView():'')+(D[t].map((r,i)=>liHtml(t,r,i)).reverse().join('')||'<div class="card">لا توجد بيانات</div>')}
+  return hd(TT[t],f(tot)+' جنيه')+(t=='sales'?pendView():t=='mfg'?pendMView():'')+(D[t].map((r,i)=>liHtml(t,r,i)).reverse().join('')||'<div class="card">لا توجد بيانات</div>')}
  if(dr.k=='custs'){const rows=D.customers.map(c=>({n:c.name,d:bal(c.name)})).sort((a,b)=>b.d-a.d);
   return hd('مستحق عند العملاء',f(rows.reduce((s,x)=>s+x.d,0))+' جنيه')+(rows.map(x=>`<div class="li" onclick='dg({k:"cust",n:"${encodeURIComponent(x.n)}"})'><div><b style="color:var(--tx)">${esc(x.n)}</b></div><b class="${x.d>0?'red':'grn'}">${f(x.d)}</b></div>`).join('')||'<div class="card">لا يوجد عملاء</div>')}
  if(dr.k=='cust'){const nm=decodeURIComponent(dr.n),c=D.customers.find(x=>x.name==nm)||{name:nm,phone:''};
@@ -170,6 +171,20 @@ function pendView(){if(!P.length)return '';
  return `<div class="card pend"><span class="badge">منتظر موافقة</span> <small>(مش داخلة في الإجماليات ولا حساب العملاء)</small>`+P.map(p=>{const r=p.data;return `<div class="it"><b>${esc(r.c)}</b> · ${esc(r.item)}<br><small>${esc(r.date)} · ${f(n(r.qty))} × ${f(n(r.price))}${n(r.disc)?' − '+f(n(r.disc)):''}</small> = <b style="color:var(--gold2)">${f(n(r.total))}</b>
   <div class="bar" style="margin:8px 0 0"><button class="ok2" onclick="approve('${p.id}')">موافقة</button><button class="x" onclick="cancelP('${p.id}')">إلغاء الطلب ✕</button></div></div>`}).join('')+
  (P.length>1?`<button class="p" onclick="approve('all')">موافقة على الكل (${P.length})</button>`:'')+`</div>`}
+function pendMView(){if(!PM.length)return '';
+ return `<div class="card pend"><span class="badge">منتظر موافقة</span> <small>(مش داخلة في الإجماليات)</small>`+PM.map(p=>{const r=p.data;return `<div class="it"><b>${esc(r.c)}</b> · ${esc(r.item)}<br><small>${esc(r.date)} · ${f(n(r.qty))} × ${f(n(r.price))} · مدفوع ${f(n(r.paid))} · ${esc(r.st)}</small> = <b style="color:var(--gold2)">${f(n(r.total))}</b>
+  <div class="bar" style="margin:8px 0 0"><button class="ok2" onclick="approveM('${p.id}')">موافقة</button><button class="x" onclick="cancelM('${p.id}')">إلغاء الطلب ✕</button></div></div>`}).join('')+
+ (PM.length>1?`<button class="p" onclick="approveM('all')">موافقة على الكل (${PM.length})</button>`:'')+`</div>`}
+async function approveM(id){const ids=id=='all'?PM.map(p=>p.id):[id];
+ const c=await askCode(ids.length>1?'اكتب كود الموافقة للموافقة على '+ids.length+' عمليات':'اكتب كود الموافقة لاعتماد التصنيع');if(!c)return;
+ status('جاري الموافقة...','');
+ const {data,error}=await sb.rpc('approve_mfg',{p_code:c.trim(),p_ids:ids});
+ if(error){status('فشل','bad');alert('حصل خطأ، حاول تاني');return}
+ if(data!='ok'){alert(RM[data]||'مرفوض');await pull();render();return}
+ await pull();render();alert('تمت الموافقة ✓')}
+async function cancelM(id){if(!confirm('إلغاء طلب التصنيع ده؟ (مش هيتحسب)'))return;
+ const {error}=await sb.from('pending_mfg').delete().eq('id',id);if(error)alert('فشل الإلغاء');await pull();render()}
+async function addPendingM(r){const {error}=await sb.from('pending_mfg').insert({data:r});if(error){alert('فشل الحفظ، حاول تاني');return false}return true}
 function askCode(msg){return new Promise(res=>{const m=$('mod');$('ml').textContent=msg;$('mc').value='';$('me').textContent='';m.style.display='flex';setTimeout(()=>$('mc').focus(),50);
  const done=v=>{m.style.display='none';$('mok').onclick=$('mno').onclick=null;res(v)};
  $('mok').onclick=()=>{const v=$('mc').value.trim();if(!v){$('me').textContent='اكتب الكود';return}done(v)};$('mno').onclick=()=>done(null);
@@ -191,9 +206,14 @@ async function add(t){const d=F[t],r=read(t);
  if(d.fields.some(([k,,ty])=>ty=='cust')&&!r.c)return alert('اختار العميل (ضيفه من تبويب العملاء الأول)');
  if(t=='pays'||t=='exps'){if(!n(r.amt))return alert('اكتب المبلغ')}else if(!n(r.qty)||!n(r.price))return alert('اكتب الكمية والسعر');
  if(d.calc)r.total=d.calc(r);
+ if(t=='mfg'){if(await addPendingM(r)){await pull();render();alert('تم الحفظ — التصنيع منتظر موافقة صاحب الكود، ولسه مش محسوب')}return}
  if(t=='sales'){if(await addPending(r)){await pull();render();alert('تم الحفظ — البيع منتظر موافقة صاحب الكود، ولسه مش محسوب')}return}
  D[t].push(r);await save();render()}
 async function del(t,i){
+ if(t=='mfg'){const r=D.mfg[i];if(!r||!r.id)return alert('السطر ده قديم ومينفعش يتمسح من هنا');
+  const c=await askCode('مسح تصنيع معتمد محتاج كود الموافقة');if(!c)return;
+  const {data,error}=await sb.rpc('delete_mfg',{p_code:c.trim(),p_sid:r.id});
+  if(error)return alert('حصل خطأ، حاول تاني');if(data!='ok')alert(RM[data]||'مرفوض');await pull();render();return}
  if(t=='sales'){const r=D.sales[i];if(!r)return;
   const c=await askCode('مسح بيع معتمد محتاج كود الموافقة');if(!c)return;
   const {data,error}=r.id?await sb.rpc('delete_sale',{p_code:c,p_sid:r.id}):await sb.rpc('delete_sale_at',{p_code:c,p_idx:i,p_c:r.c});
@@ -206,7 +226,7 @@ function csv(t){let head,rows;
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
  dl(t+'-'+today()+'.csv','\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 function backup(){dl('factory-backup-'+today()+'.json',JSON.stringify(D),'application/json')}
-async function restore(el){const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!x.sales)throw 0;if(confirm('هيستبدل البيانات الحالية (ما عدا المبيعات المعتمدة). المبيعات اللي في الملف هتتحول لمنتظرة موافقة. متأكد؟')){const old=D.sales;for(const r of (x.sales||[]))await addPending({...r,id:undefined});D=x;D.sales=old;Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});await save();await pull();render()}}catch(e){alert('ملف غلط')}};r.readAsText(el.files[0])}
+async function restore(el){const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!x.sales)throw 0;if(confirm('هيستبدل البيانات الحالية (ما عدا المبيعات المعتمدة). المبيعات اللي في الملف هتتحول لمنتظرة موافقة. متأكد؟')){const old=D.sales,oldm=D.mfg;for(const r of (x.sales||[]))await addPending({...r,id:undefined});for(const r of (x.mfg||[]))await addPendingM({...r,id:undefined});D=x;D.sales=old;D.mfg=oldm;Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});await save();await pull();render()}}catch(e){alert('ملف غلط')}};r.readAsText(el.files[0])}
 
 const SB_URL='https://jensowhfvvazuefcjjlo.supabase.co',SB_KEY='sb_publishable_vW-vjWxlkvgbUzdVj2CnEw__Skkd2mU';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -219,7 +239,8 @@ async function pull(first){
  else{D=data.data;VER=data.version}
  Object.keys(EMPTY()).forEach(k=>{if(!D[k])D[k]=[]});
  const pr=await sb.from('pending_sales').select('id,data,created_at').order('created_at',{ascending:true});
- if(pr.error){status('مفيش اتصال','bad');return false}P=pr.data;
+ const pm=await sb.from('pending_mfg').select('id,data,created_at').order('created_at',{ascending:true});
+ if(pr.error||pm.error){status('مفيش اتصال','bad');return false}P=pr.data;PM=pm.data;
  status('متصل ✓','ok');return true}
 async function save(){
  status('جاري الحفظ...','');
