@@ -59,7 +59,7 @@ td.grn,td.grn b{color:var(--ok)}.filt{padding:12px}.filt .row{align-items:end}.c
 <div id="app" style="display:none"><nav id="nav"></nav><main id="m"></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const BUILD='20261130-st1';
+const BUILD='20261130-kg1';
 fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&location.search!=='?v='+m[1])location.replace(location.pathname+'?v='+m[1])}).catch(()=>{});
 const KEY='factory_v1';
 const DOMAIN='@factory-app.example.com';
@@ -80,8 +80,8 @@ const bal=c=>sum(D.sales.filter(x=>x.c===c),'total')-sum(D.pays.filter(x=>x.c===
 const custOpts=()=>'<option value="">اختر العميل</option>'+D.customers.map(c=>`<option>${esc(c.name)}</option>`).join('');
 // form definitions
 const F={
- sales:{title:'صادر (بيع / توريد لعميل)',fields:[['date','التاريخ','date'],['c','العميل','cust'],['item','الصنف (مثلاً خرطوم 20 مم)','text'],['qty','الكمية','number'],['price','سعر الوحدة','number'],['disc','خصم (مبلغ بالجنيه يتخصم من الإجمالي)','number']],
-  calc:r=>n(r.qty)*n(r.price)-n(r.disc),calcLabel:'الإجمالي',cols:[['date','التاريخ'],['c','العميل'],['item','الصنف'],['qty','الكمية'],['price','السعر'],['disc','خصم'],['total','الإجمالي']]},
+ sales:{title:'صادر (بيع / توريد لعميل)',fields:[['date','التاريخ','date'],['c','العميل','cust'],['item','الصنف (مثلاً خرطوم 20 مم)','text'],['qty','الكمية (كجم)','number'],['price','سعر الكيلو','number'],['disc','خصم (مبلغ بالجنيه يتخصم من الإجمالي)','number']],
+  calc:r=>n(r.qty)*n(r.price)-n(r.disc),calcLabel:'الإجمالي',cols:[['date','التاريخ'],['c','العميل'],['item','الصنف'],['qty','كجم'],['price','سعر الكيلو'],['disc','خصم'],['total','الإجمالي']]},
  buys:{title:'وارد (خامات / مشتريات)',fields:[['date','التاريخ','date'],['sup','المورد','text'],['item','الخامة','text'],['qty','الكمية','number'],['price','سعر الوحدة','number'],['paid','المدفوع للمورد','number']],
   calc:r=>n(r.qty)*n(r.price),calcLabel:'الإجمالي',extra:r=>'المتبقي للمورد: '+f(n(r.qty)*n(r.price)-n(r.paid)),cols:[['date','التاريخ'],['sup','المورد'],['item','الخامة'],['qty','الكمية'],['price','السعر'],['total','الإجمالي'],['paid','المدفوع']]},
  pays:{title:'تحصيل من عميل',fields:[['date','التاريخ','date'],['c','العميل','cust'],['amt','المبلغ','number'],['note','ملاحظة','text']],cols:[['date','التاريخ'],['c','العميل'],['amt','المبلغ'],['note','ملاحظة']]},
@@ -167,7 +167,7 @@ async function addAbs(i){const d=n(eb_dd.value);if(!d)return alert('اكتب ع�
 async function delAA(i,k,j){if(confirm('مسح السطر؟')){D.emps[i][k].splice(j,1);await save();render()}}
 async function delE(i){if(confirm('مسح الموظف وكل حسابه؟')){D.emps.splice(i,1);await save();dr=null;drs=[];render()}}
 function stmtView(nm){const c=D.customers.find(x=>x.name==nm)||{name:nm,phone:''};
- const rows=[...D.sales.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'بيع: '+(r.item||'')+' ('+f(n(r.qty))+' × '+f(n(r.price))+(n(r.disc)?' − '+f(n(r.disc)):'')+')',db:n(r.total),cr:0})),...D.pays.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'تحصيل'+(r.note?': '+r.note:''),db:0,cr:n(r.amt)}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ const rows=[...D.sales.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'بيع: '+(r.item||'')+' ('+f(n(r.qty))+' كجم × '+f(n(r.price))+(n(r.disc)?' − '+f(n(r.disc)):'')+')',db:n(r.total),cr:0})),...D.pays.filter(r=>r.c==nm).map(r=>({d:r.date||'',t:'تحصيل'+(r.note?': '+r.note:''),db:0,cr:n(r.amt)}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  let run=0;const body=rows.map(r=>{run+=r.db-r.cr;return `<tr><td>${esc(r.d)}</td><td style="white-space:normal">${esc(r.t)}</td><td>${r.db?f(r.db):''}</td><td class="${r.cr?'grn':''}">${r.cr?f(r.cr):''}</td><td><b>${f(run)}</b></td></tr>`}).join('');
  const pe=P.filter(p=>p.data.c==nm);
  return `<div class="noprint"><button class="back" onclick="back()">› رجوع</button></div><div class="onlyprint"><h2 style="margin:0">كشف حساب عميل</h2><small>تاريخ الطباعة ${today()}</small></div>
@@ -178,17 +178,17 @@ function stmtView(nm){const c=D.customers.find(x=>x.name==nm)||{name:nm,phone:''
 function stkQ(it){const nm=(it.name||'').trim(),m=r=>(r.item||'').trim()==nm;
  const rc=it.type=='raw'?sum(D.buys.filter(m),'qty'):0,sd=it.type=='fin'?sum(D.sales.filter(m),'qty'):0,aj=sum(it.adj||[],'qty');
  return {rc,sd,aj,op:n(it.open),q:n(it.open)+rc+aj-sd}}
-const stkLi=(it,i)=>{const x=stkQ(it);return `<div class="li" onclick='dg({k:"stk",i:${i}})'><div><b style="color:var(--tx)">${esc(it.name)}</b><small>${it.type=='raw'?'خامة':'منتج جاهز'}</small></div><b class="${x.q<=0?'red':'grn'}">${f(x.q)} <small>${esc(it.unit||'')}</small></b></div>`};
+const stkLi=(it,i)=>{const x=stkQ(it);return `<div class="li" onclick='dg({k:"stk",i:${i}})'><div><b style="color:var(--tx)">${esc(it.name)}</b><small>${it.type=='raw'?'خامة':'منتج جاهز'}</small></div><b class="${x.q<=0?'red':'grn'}">${f(x.q)} <small>${esc(it.unit||'كجم')}</small></b></div>`};
 function stockView(){const g=ty=>D.stock.map((it,i)=>[it,i]).filter(([it])=>it.type==ty).map(([it,i])=>stkLi(it,i)).join('')||'<div class="card"><small>لا يوجد</small></div>';
- return `<div class="card"><b>صنف مخزون جديد</b><label>الاسم (لازم يطابق اسم الصنف في البيع أو الوارد)</label><input id="sn"><label>النوع</label><select id="sty"><option value="fin">منتج جاهز (بينقص بالبيع المعتمد)</option><option value="raw">خامة (بتزيد بالوارد)</option></select><label>الوحدة (متر، كجم، قطعة...)</label><input id="su"><label>الكمية الافتتاحية الموجودة دلوقتي</label><input id="sq" type="number" inputmode="decimal"><button class="p" onclick="addS()">إضافة</button></div>
+ return `<div class="card"><b>صنف مخزون جديد</b><label>الاسم (لازم يطابق اسم الصنف في البيع أو الوارد)</label><input id="sn"><label>النوع</label><select id="sty"><option value="fin">منتج جاهز (بينقص بالبيع المعتمد)</option><option value="raw">خامة (بتزيد بالوارد)</option></select><label>الوحدة</label><input id="su" value="كجم"><label>الكمية الافتتاحية الموجودة دلوقتي</label><input id="sq" type="number" inputmode="decimal"><button class="p" onclick="addS()">إضافة</button></div>
  <b style="display:block;margin:6px 4px">منتجات جاهزة</b>${g('fin')}<b style="display:block;margin:6px 4px">خامات</b>${g('raw')}`}
 async function addAdj(i){const q=n(ak.value);if(!q)return alert('اكتب الكمية');(D.stock[i].adj=D.stock[i].adj||[]).push({date:today(),qty:q,note:an.value.trim()});await save();render()}
 async function delAdj(i,j){if(confirm('مسح الحركة؟')){D.stock[i].adj.splice(j,1);await save();render()}}
 async function delS(i){if(confirm('مسح الصنف من المخزون؟ (مش بيمسح مبيعات ولا وارد)')){D.stock.splice(i,1);await save();dr=drs.pop()||null;render()}}
-async function addS(){const name=sn.value.trim();if(!name)return alert('اكتب الاسم');if(D.stock.some(x=>x.name.trim()==name&&x.type==sty.value))return alert('الصنف موجود');D.stock.push({name,type:sty.value,unit:su.value.trim(),open:n(sq.value),adj:[]});await save();render()}
+async function addS(){const name=sn.value.trim();if(!name)return alert('اكتب الاسم');if(D.stock.some(x=>x.name.trim()==name&&x.type==sty.value))return alert('الصنف موجود');D.stock.push({name,type:sty.value,unit:su.value.trim()||'كجم',open:n(sq.value),adj:[]});await save();render()}
 function drillView(){
  if(dr.k=='stmt')return stmtView(decodeURIComponent(dr.n));
- if(dr.k=='stk'){const i=dr.i,it=D.stock[i];if(!it){dr=null;return ''}const x=stkQ(it),u=esc(it.unit||'');
+ if(dr.k=='stk'){const i=dr.i,it=D.stock[i];if(!it){dr=null;return ''}const x=stkQ(it),u=esc(it.unit||'كجم');
   return `<button class="back" onclick="back()">› رجوع</button><div class="card"><b>${esc(it.name)}</b> <small>${it.type=='raw'?'خامة':'منتج جاهز'}</small><div class="tot ${x.q<=0?'red':'grn'}">الموجود: ${f(x.q)} ${u}</div>
   <div class="dt"><span>الافتتاحي</span><b>${f(x.op)}</b></div>${it.type=='raw'?`<div class="dt"><span>وارد (من الخامات المسجلة)</span><b class="grn">+${f(x.rc)}</b></div>`:`<div class="dt"><span>مباع (مبيعات معتمدة)</span><b class="red">−${f(x.sd)}</b></div>`}<div class="dt"><span>حركات يدوية</span><b>${x.aj>=0?'+':''}${f(x.aj)}</b></div></div>
   <div class="card"><b>حركة يدوية</b><small style="display:block">موجب = إنتاج أو توريد، سالب = استهلاك أو تالف</small><label>الكمية (+/−)</label><input id="ak" type="number" inputmode="decimal"><label>ملاحظة</label><input id="an"><button class="p" onclick="addAdj(${i})">حفظ الحركة</button>${(it.adj||[]).map((a,j)=>`<div class="dt"><span>${esc(a.date)} ${esc(a.note||'')}</span><span><b>${n(a.qty)>0?'+':''}${f(n(a.qty))}</b> <button class="x" onclick="delAdj(${i},${j})">✕</button></span></div>`).reverse().join('')}</div>
