@@ -51,7 +51,20 @@ td.grn,td.grn b{color:var(--ok)}.filt{padding:12px}.filt .row{align-items:end}.c
 .onlyprint{display:none}.rp td,.rp th{white-space:normal}.rp .dt b{font-size:18px}
 @media print{body{background:#fff;color:#000;max-width:none}.hero,nav,.noprint,#mod,#login{display:none!important}#app{padding:0;display:block!important}.card,.k,.li{background:#fff!important;color:#000;border:1px solid #888;box-shadow:none}.dt span,small,label{color:#333}.dt b,.k b,.tot,th{color:#000!important}.red,.k b.red{color:#b00020!important}.grn,.k b.grn{color:#0a6b3a!important}.onlyprint{display:block;text-align:center;margin-bottom:12px}.tot{background:#fff;border-color:#888}}
 #login .card{margin-top:18px}#lerr{color:var(--er);margin-top:8px;font-size:14px;min-height:20px}
-</style></head><body>
+</style>
+<style id="palette">
+:root{--bg:#070d1a;--card:#0e1729;--card2:#152138;--tx:#eef1f7;--mu:#9aa8c0;--bd:#21304a;--pr:#2f5aa8;--pr2:#223f79;--gold:#9fb0c9;--gold2:#e3eaf5;--ok:#7fc9a6;--er:#e08c8c;--sh:0 6px 18px rgba(0,0,0,.55);}
+body{color-scheme:dark}
+.hero{background:linear-gradient(135deg,#101d38 0%,#1c3560 50%,#2b4d84 120%);color:#f4f7fc}
+.hero:before{background:radial-gradient(circle,rgba(200,215,235,.14),transparent 70%)}
+.st.ok{color:#9fd0b4}.st.bad{color:#eaa9a9}
+nav button.on{box-shadow:0 3px 10px rgba(47,90,168,.42)}
+.ok2{background:linear-gradient(135deg,#2f5aa8,#3f74c8)}
+#mod{background:rgba(3,7,15,.76)}
+.nmb{background:rgba(3,7,15,.34);color:#e3eaf5}
+.badge{color:#08101f}
+</style>
+</head><body>
 <div class="hero"><div class="brand"><div class="logo"><img id="lg" alt="MSM"></div><div><div class="ttl">إدارة المصنع</div><div class="sub2">مبيعات · خامات · تحصيلات · مصروفات</div></div></div>
 <div id="nm" class="nmb"></div>
 <div class="who"><span class="st" id="st">...</span><button onclick="logout()">خروج</button></div></div>
