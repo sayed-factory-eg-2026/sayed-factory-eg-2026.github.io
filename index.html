@@ -529,7 +529,7 @@ async function sendStmt(nm){const cv=ivCache['s'+nm]||await ivStatement(nm);ivCa
 async function saveStmt(nm){const cv=ivCache['s'+nm]||await ivStatement(nm);ivCache['s'+nm]=cv;
  ivDl(new Blob([ivPdf(cv)],{type:'application/pdf'}),'كشف-حساب-'+ivSafe(nm)+'.pdf')}
 function invRow(html,r){if(!r||!r.no)return html;
- const b='<div style="margin-top:6px;display:flex;gap:6px"><button class="s" style="padding:7px 12px;font-size:13px" onclick="event.stopPropagation();openInv(\''+r.no+'\')">فاتورة '+r.no+'</button></div>';
+ const b='<div style="margin-top:6px"><button class="s" style="padding:8px 12px;font-size:13px;white-space:nowrap" onclick="event.stopPropagation();openInv(\''+r.no+'\')">فاتورة \u202A'+r.no+'\u202C</button></div>';
  return html.replace(/<\/div>\s*$/,'')+b+'</div>'}
 function openInv(no){dr={k:'inv',no:no};render()}
 function invView(no){
